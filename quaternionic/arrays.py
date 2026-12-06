@@ -275,7 +275,21 @@ def QuaternionicArray(jit=jit, dtype=float):
         def __str__(self):
             return str(self.ndarray)
 
+        def __reduce__(self):
+            # The class is local to this factory, so pickle cannot find it by
+            # name.  The default `quaternionic.array` type can be rebuilt by a
+            # module-level function; other factory types fall back to the
+            # default behavior.
+            if type(self) is array:
+                return (_reconstruct_array, (self.ndarray,))
+            return super().__reduce__()
+
     return QArray
+
+
+def _reconstruct_array(ndarray):
+    """Rebuild a `quaternionic.array` from a plain ndarray (used for pickling)"""
+    return array(ndarray)
 
 
 array = QuaternionicArray()
